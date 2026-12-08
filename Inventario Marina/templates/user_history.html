@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Historial de usuarios · Inventario Marina{% endblock %}
+{% block content %}
+{% if user %}
+<a class="back-link" href="{{ url_for('users') }}">← Volver a usuarios</a>
+<div class="eyebrow mt-4">Historial del perfil</div>
+<h1 class="h2 mb-1">{{ user.username }}</h1>
+<p class="text-secondary mb-4">{{ user.email or 'Correo pendiente' }}</p>
+{% else %}
+<div class="eyebrow">Auditoría</div>
+<h1 class="h2 mb-1">Historial de usuarios</h1>
+<p class="text-secondary mb-4">Consulta quién creó, editó, dio de baja o eliminó cada perfil.</p>
+{% endif %}
+<div class="table-card">
+  {% if movements %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Fecha y hora</th><th>Usuario afectado</th><th>Lo modificó</th><th>Movimiento</th><th>Detalle</th></tr></thead>
+      <tbody>
+      {% for movement in movements %}
+      <tr>
+        <td class="text-nowrap">{{ movement.created_at }}</td>
+        <td>
+          {% if movement.user_id %}
+          <a href="{{ url_for('user_history', user_id=movement.user_id) }}">{{ movement.target_username }}</a>
+          {% else %}
+          {{ movement.target_username }} <span class="status-badge status-baja">Eliminado</span>
+          {% endif %}
+          <small class="d-block text-secondary">{{ movement.target_email or 'Sin correo' }}</small>
+        </td>
+        <td>{{ movement.actor_username }}</td>
+        <td><span class="status-badge {% if movement.action in ['Baja', 'Eliminación'] %}status-baja{% endif %}">{{ movement.action }}</span></td>
+        <td>{{ movement.details }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><p class="text-secondary mb-0">Todavía no hay cambios registrados para este perfil.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

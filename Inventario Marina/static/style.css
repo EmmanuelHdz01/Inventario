@@ -1,0 +1,69 @@
+/* Colores centrales para mantener una paleta azul cielo consistente. */
+:root {
+  --sky: #46a8d7;
+  --sky-dark: #237da9;
+  --sky-pale: #eaf7fc;
+  --ink: #19364a;
+  --muted: #6b8190;
+  --line: #e1edf2;
+}
+
+/* Fondo y tipografía base compartidos por todas las vistas. */
+body {
+  min-height: 100vh;
+  background: #f5fafc;
+  color: var(--ink);
+}
+
+/* Navegación, botones y foco de formularios con los tonos de la aplicación. */
+.app-navbar { background: linear-gradient(110deg, #267fae, #43abd4); }
+.app-navbar .navbar-brand { letter-spacing: -.02em; }
+.app-navbar .nav-link, .app-navbar .navbar-text { color: rgba(255,255,255,.9); }
+.app-navbar .nav-link:hover { color: white; }
+.btn-primary { --bs-btn-bg: var(--sky-dark); --bs-btn-border-color: var(--sky-dark); --bs-btn-hover-bg: #176889; --bs-btn-hover-border-color: #176889; }
+.btn-outline-primary { --bs-btn-color: var(--sky-dark); --bs-btn-border-color: #9dcfe4; --bs-btn-hover-bg: var(--sky-dark); --bs-btn-hover-border-color: var(--sky-dark); }
+.form-control:focus, .form-select:focus { border-color: #82c8e3; box-shadow: 0 0 0 .2rem rgba(70,168,215,.18); }
+
+/* Tarjetas y tablas para separar visualmente cada módulo. */
+.page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
+.eyebrow { color: var(--sky-dark); font-size: .73rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; margin-bottom: .45rem; }
+.table-card, .form-card, .auth-card, .search-card, .qr-card { background: white; border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 8px 26px rgba(27, 85, 112, .045); }
+.search-card { padding: 1rem; }
+.table-card { overflow: hidden; }
+.table { --bs-table-bg: transparent; }
+.table thead th { background: #f4fafc; border-bottom-color: var(--line); color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: 1rem; text-transform: uppercase; white-space: nowrap; }
+.table tbody td { border-color: #edf3f6; padding: 1rem; }
+.equipment-row[hidden], #search-no-results[hidden] { display: none !important; }
+/* Estados y enlaces de documentos. */
+.status-badge { background: #edf8f1; border-radius: 2rem; color: #267c4a; display: inline-block; font-size: .77rem; font-weight: 700; padding: .35rem .65rem; white-space: nowrap; }
+.status-en-reparación { background: #fff5df; color: #94600b; }
+.status-baja { background: #fff0ef; color: #b7463c; }
+.file-link { color: var(--sky-dark); font-size: .82rem; margin-right: .55rem; text-decoration: none; }
+.file-link:hover, .back-link:hover { text-decoration: underline; }
+/* Espaciado de formularios y pantallas de acceso. */
+.empty-state { padding: 3.5rem 1rem; text-align: center; }
+.empty-icon { align-items: center; background: var(--sky-pale); border-radius: 50%; color: var(--sky-dark); display: inline-flex; font-size: 1.7rem; height: 3.5rem; justify-content: center; margin-bottom: 1rem; width: 3.5rem; }
+.auth-card { margin: 4vh auto; max-width: 440px; padding: clamp(1.5rem, 5vw, 2.5rem); }
+.form-page { margin: 0 auto; max-width: 850px; }
+.form-card { padding: clamp(1.25rem, 4vw, 2rem); }
+.form-section { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; padding-bottom: 1.5rem; }
+.form-section h2 { color: var(--sky-dark); margin-bottom: 1.1rem; }
+.form-label { color: #36576c; font-size: .9rem; font-weight: 600; }
+.back-link { color: var(--sky-dark); text-decoration: none; }
+
+/* En pantallas pequeñas, se apilan las acciones y se compactan las tablas. */
+.qr-card { align-items: center; display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; padding: clamp(1.25rem, 5vw, 3rem); }
+.equipment-qr { height: min(72vw, 320px); image-rendering: pixelated; width: min(72vw, 320px); }
+.qr-details { flex: 1 1 300px; max-width: 560px; }
+
+@media (max-width: 767.98px) {
+  .page-heading { align-items: start; flex-direction: column; }
+  .page-heading .btn { flex: 1; }
+  .table thead th, .table tbody td { padding: .8rem; }
+}
+
+@media print {
+  .app-navbar, .back-link, .page-heading .btn, .alert { display: none !important; }
+  body { background: white; }
+  .qr-card { border: 0; box-shadow: none; }
+}

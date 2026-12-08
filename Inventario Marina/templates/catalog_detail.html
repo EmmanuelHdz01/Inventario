@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.name }} · Inventario Marina{% endblock %}
+{% block content %}
+{# Presenta los equipos asociados al área o proveedor seleccionado. #}
+<a class="back-link" href="{{ url_for('areas') if title == 'Área' else url_for('providers') }}">← Volver a {{ 'áreas' if title == 'Área' else 'proveedores' }}</a>
+<div class="eyebrow mt-4">{{ title }}</div><h1 class="h2 mb-4">{{ entry.name }}</h1>
+<div class="table-card">
+  {% if equipment %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Equipo</th><th>Modelo</th><th>Número de serie</th><th>{% if title == 'Área' %}Proveedor{% else %}Área{% endif %}</th><th>Estatus</th></tr></thead>
+    <tbody>{% for item in equipment %}<tr><td class="fw-semibold">{{ item.name }}</td><td>{{ item.model }}</td><td>{{ item.serial_number }}</td><td>{{ item.provider_name if title == 'Área' else item.area_name }}</td><td>{{ item.status }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><p class="text-secondary mb-0">No hay equipos asignados todavía.</p></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · Inventario Marina{% endblock %}
+{% block content %}
+{# Página común para mostrar errores de permisos o registros inexistentes. #}
+<div class="empty-state"><div class="eyebrow">Error {{ code }}</div><h1 class="h3">{{ message }}</h1><a class="btn btn-primary mt-3" href="{{ url_for('index') }}">Volver al inventario</a></div>
+{% endblock %}

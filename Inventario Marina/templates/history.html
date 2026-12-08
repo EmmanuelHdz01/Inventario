@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Historial · Inventario Marina{% endblock %}
+{% block content %}
+{# Cuando se llega desde un equipo, el encabezado identifica ese equipo. #}
+{% if groups is not none %}
+<div class="eyebrow">Auditoría</div>
+<h1 class="h2 mb-1">Historial de movimientos</h1>
+<p class="text-secondary mb-4">Los movimientos se agrupan por número de serie.</p>
+{% elif item %}
+<a class="back-link" href="{{ url_for('index') }}">← Volver a equipos</a>
+<div class="eyebrow mt-4">Historial del equipo</div>
+<h1 class="h2 mb-1">{{ item.name }}</h1>
+<p class="text-secondary mb-4">{{ item.model }} · Serie {{ item.serial_number }}</p>
+{% else %}
+<a class="back-link" href="{{ url_for('movement_history') }}">← Volver al resumen por serie</a>
+<div class="eyebrow mt-4">Número de serie</div>
+<h1 class="h2 mb-1">{{ serial_number }}</h1>
+<p class="text-secondary mb-4">{{ movements|length }} movimiento(s) registrados para este número de serie.</p>
+{% endif %}
+<div class="table-card">
+  {% if groups is not none and groups %}
+  {# Cada fila resume todos los movimientos del mismo número de serie. #}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Número de serie</th><th>Equipo</th><th>Modelo</th><th>Movimientos</th><th></th></tr></thead>
+      <tbody>
+      {% for group in groups %}
+      <tr>
+        <td class="fw-semibold">{{ group.serial_number }}</td>
+        <td>{{ group.equipment_name }}</td>
+        <td>{{ group.equipment_model }}</td>
+        <td><span class="status-badge">{{ group.movement_count }}</span></td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('serial_history', serial_number=group.serial_number) }}">Ver historial</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif groups is not none %}
+  <div class="empty-state"><p class="text-secondary mb-0">Todavía no hay movimientos registrados.</p></div>
+  {% elif movements %}
+  {# Una fila representa un movimiento y conserva el usuario, acción y detalle. #}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Equipo</th><th>Movimiento</th><th>Detalle</th></tr></thead>
+      <tbody>
+      {% for movement in movements %}
+      <tr>
+        <td class="text-nowrap">{{ movement.created_at }}</td>
+        <td class="fw-semibold">{{ movement.username }}</td>
+        <td>
+          {% if movement.equipment_id %}
+          <a class="text-decoration-none" href="{{ url_for('equipment_history', equipment_id=movement.equipment_id) }}">{{ movement.equipment_name }}</a>
+          {% else %}
+          {{ movement.equipment_name }} <span class="status-badge status-baja">Eliminado</span>
+          {% endif %}
+          <small class="d-block text-secondary">{{ movement.equipment_model }} · {{ movement.equipment_serial_number }}</small>
+        </td>
+        <td><span class="status-badge {% if movement.action == 'Baja' or movement.action == 'Eliminación' %}status-baja{% endif %}">{{ movement.action }}</span></td>
+        <td>{{ movement.details }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><p class="text-secondary mb-0">Todavía no hay movimientos registrados para este equipo.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

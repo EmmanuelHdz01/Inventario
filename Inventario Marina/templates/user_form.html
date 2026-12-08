@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Editar perfil · Inventario Marina{% endblock %}
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{{ url_for('users') }}">← Volver a usuarios</a>
+  <div class="eyebrow mt-4">Perfil de usuario</div>
+  <h1 class="h2 mb-1">Editar {{ user.username }}</h1>
+  <p class="text-secondary mb-4">Deja la contraseña vacía si no quieres cambiarla.</p>
+  <form class="form-card" method="post" action="{{ url_for('user_edit', user_id=user.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mb-3">
+      <label class="form-label" for="username">Usuario</label>
+      <input class="form-control" id="username" name="username" minlength="3" maxlength="50" value="{{ request.form.get('username', user.username) }}" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">Correo electrónico</label>
+      <input class="form-control" id="email" name="email" type="email" value="{{ request.form.get('email', user.email) }}" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="role">Permisos</label>
+      <select class="form-select" id="role" name="role" {% if is_current_user and not can_manage_admin %}disabled{% endif %} required>
+        <option value="standard" {% if request.form.get('role', user.role) == 'standard' %}selected{% endif %}>Estándar</option>
+        <option value="viewer" {% if request.form.get('role', user.role) == 'viewer' %}selected{% endif %}>Visualización</option>
+        {% if can_manage_admin %}<option value="admin" {% if request.form.get('role', user.role) == 'admin' %}selected{% endif %}>Administrador</option>{% endif %}
+      </select>
+      {% if is_current_user and not can_manage_admin %}
+      <input type="hidden" name="role" value="{{ user.role }}">
+      <div class="form-text">No puedes cambiar tus propios permisos.</div>
+      {% elif not can_manage_admin %}
+      <div class="form-text">Solo un administrador puede asignar permisos de administrador.</div>
+      {% endif %}
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="password">Nueva contraseña</label>
+      <input class="form-control" id="password" name="password" type="password" minlength="8" autocomplete="new-password">
+      <div class="form-text">Mínimo 8 caracteres; no se permiten 4 números consecutivos.</div>
+    </div>
+    <div class="d-flex justify-content-end gap-2">
+      <a class="btn btn-light" href="{{ url_for('users') }}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Guardar perfil</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Administración · Inventario Marina{% endblock %}
+{% block content %}
+<div class="eyebrow">Configuración</div>
+<h1 class="h2 mb-1">Administración</h1>
+<p class="text-secondary mb-4">Accede a los catálogos que organizan el inventario.</p>
+<div class="row g-3">
+  <div class="col-md-6">
+    <section class="form-card h-100">
+      <div class="eyebrow">Catálogo</div>
+      <h2 class="h4">Áreas</h2>
+      <p class="text-secondary">Agrega áreas y consulta los equipos asignados.</p>
+      <a class="btn btn-primary" href="{{ url_for('areas') }}">Administrar áreas</a>
+    </section>
+  </div>
+  <div class="col-md-6">
+    <section class="form-card h-100">
+      <div class="eyebrow">Catálogo</div>
+      <h2 class="h4">Proveedores</h2>
+      <p class="text-secondary">Agrega proveedores y consulta sus equipos.</p>
+      <a class="btn btn-primary" href="{{ url_for('providers') }}">Administrar proveedores</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

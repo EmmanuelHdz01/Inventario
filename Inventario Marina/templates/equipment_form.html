@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if item else 'Agregar' }} equipo · Inventario Marina{% endblock %}
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{{ url_for('index') }}">← Volver a equipos</a>
+  <div class="eyebrow mt-4">Inventario</div>
+  <h1 class="h2 mb-1">{{ 'Editar equipo' if item else 'Agregar equipo' }}</h1>
+  <p class="text-secondary mb-4">{% if is_admin %}Los campos marcados con * son obligatorios.{% else %}Solo puedes cambiar nombre, área, persona asignada y estatus.{% endif %}</p>
+  <form class="form-card" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if is_admin %}
+    {# Solo admin puede crear o cambiar los datos técnicos y de compra. #}
+    <div class="form-section"><h2 class="h6">Datos del equipo</h2>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="equipment_type">Tipo de equipo *</label><input class="form-control" id="equipment_type" name="equipment_type" value="{{ item.equipment_type if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="brand">Marca *</label><input class="form-control" id="brand" name="brand" value="{{ item.brand if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="model">Modelo *</label><input class="form-control" id="model" name="model" value="{{ item.model if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="serial_number">Número de serie *</label><input class="form-control" id="serial_number" name="serial_number" value="{{ item.serial_number if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="ram">RAM *</label><input class="form-control" id="ram" name="ram" placeholder="Ej. 16 GB" value="{{ item.ram if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="disk_space">Espacio de disco *</label><input class="form-control" id="disk_space" name="disk_space" placeholder="Ej. 512 GB" value="{{ item.disk_space if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="storage_type">Tipo de almacenamiento *</label><input class="form-control" id="storage_type" name="storage_type" placeholder="Ej. SSD, HDD o NVMe" value="{{ item.storage_type if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="processor">Procesador *</label><input class="form-control" id="processor" name="processor" value="{{ item.processor if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="generation">Generación *</label><input class="form-control" id="generation" name="generation" value="{{ item.generation if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="operating_system">Sistema operativo *</label><input class="form-control" id="operating_system" name="operating_system" value="{{ item.operating_system if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="warranty_expiration">Vencimiento de garantía *</label><input class="form-control" id="warranty_expiration" name="warranty_expiration" type="date" value="{{ item.warranty_expiration if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="provider_id">Proveedor *</label><select class="form-select" id="provider_id" name="provider_id" required><option value="">Selecciona proveedor</option>{% for provider in choices.providers %}<option value="{{ provider.id }}" {% if item and item.provider_id == provider.id %}selected{% endif %}>{{ provider.name }}</option>{% endfor %}</select>{% if not choices.providers %}<div class="form-text text-danger">Primero registra proveedores en el módulo correspondiente.</div>{% endif %}</div>
+        <div class="col-md-6"><label class="form-label" for="invoice_number">Número de factura *</label><input class="form-control" id="invoice_number" name="invoice_number" value="{{ item.invoice_number if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="purchase_order_file">Orden de compra PDF {% if not item %}*{% endif %}</label><input class="form-control" id="purchase_order_file" name="purchase_order_file" type="file" accept=".pdf,application/pdf" {% if not item %}required{% endif %}>{% if item.purchase_order_file %}<div class="form-text">Ya hay una orden; sube otra para reemplazarla.</div>{% endif %}</div>
+      </div>
+    </div>
+    {% endif %}
+    {# La asignación es editable también por el rol estándar. #}
+    <div class="form-section"><h2 class="h6">Asignación</h2>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="name">Nombre del equipo *</label><input class="form-control" id="name" name="name" value="{{ item.name if item else '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="area_id">Área asignada *</label><select class="form-select" id="area_id" name="area_id" required><option value="">Selecciona área</option>{% for area in choices.areas %}<option value="{{ area.id }}" {% if item and item.area_id == area.id %}selected{% endif %}>{{ area.name }}</option>{% endfor %}</select>{% if not choices.areas %}<div class="form-text text-danger">Primero registra áreas en el módulo correspondiente.</div>{% endif %}</div>
+        <div class="col-md-6"><label class="form-label" for="assigned_to">Persona asignada</label><input class="form-control" id="assigned_to" name="assigned_to" value="{{ item.assigned_to if item else '' }}"></div>
+        <div class="col-md-6"><label class="form-label" for="status">Estatus *</label><select class="form-select" id="status" name="status" required>{% for status in ['Activo', 'En reparación', 'Baja'] %}<option {% if item and item.status == status %}selected{% elif not item and status == 'Activo' %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+      </div>
+    </div>
+    {% if is_admin and (not choices.areas or not choices.providers) %}<div class="alert alert-warning">Antes de guardar, registra al menos un área y un proveedor.</div>{% endif %}
+    <div class="d-flex justify-content-end gap-2"><a class="btn btn-light" href="{{ url_for('index') }}">Cancelar</a><button class="btn btn-primary" type="submit">Guardar equipo</button></div>
+  </form>
+</div>
+{% endblock %}

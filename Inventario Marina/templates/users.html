@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Usuarios y perfiles · Inventario Marina{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">Administración de perfiles</div>
+    <h1 class="h2 mb-1">Usuarios</h1>
+    <p class="text-secondary mb-0">Crea cuentas, asigna permisos y administra su estado.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('user_movement_history') }}">Historial de usuarios</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    {# El servidor vuelve a validar el rol y la contraseña antes de crear la cuenta. #}
+    <form class="form-card" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h2 class="h5 mb-3">Agregar perfil</h2>
+      <div class="mb-3">
+        <label class="form-label" for="username">Usuario</label>
+        <input class="form-control" id="username" name="username" minlength="3" maxlength="50" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="email">Correo electrónico</label>
+        <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">Contraseña</label>
+        <input class="form-control" id="password" name="password" type="password" minlength="8" required>
+        <div class="form-text">Mínimo 8 caracteres; no se permiten 4 números consecutivos.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="role">Permisos</label>
+        <select class="form-select" id="role" name="role" required>
+          <option value="standard">Estándar: administra equipos y perfiles limitados</option>
+          <option value="viewer">Visualización: solo equipos activos</option>
+          {% if can_create_admin %}<option value="admin">Administrador: todos los permisos</option>{% endif %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Crear usuario</button>
+    </form>
+  </div>
+  <div class="col-lg-8">
+    {# Los perfiles desactivados no pueden iniciar sesión, pero conservan su historial. #}
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Usuario</th><th>Correo</th><th>Permisos</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+          {% for user in users %}
+          <tr>
+            <td class="fw-semibold">{{ user.username }}</td>
+            <td>{{ user.email or 'Correo pendiente' }}</td>
+            <td>{{ {'admin':'Administrador','standard':'Estándar','viewer':'Visualización'}[user.role] }}</td>
+            <td>
+              {% if user.is_active %}<span class="status-badge">Activo</span>{% else %}<span class="status-badge status-baja">Inactivo</span>{% endif %}
+            </td>
+            <td class="text-nowrap">
+              {% if g.user.role == 'admin' or user.role != 'admin' %}
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('user_edit', user_id=user.id) }}">Editar</a>
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('user_history', user_id=user.id) }}">Historial</a>
+              {% if user.id != g.user.id %}
+              <form class="d-inline" method="post" action="{{ url_for('user_toggle_status', user_id=user.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="is_active" value="{{ 0 if user.is_active else 1 }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Dar de baja' if user.is_active else 'Reactivar' }}</button>
+              </form>
+              {% endif %}
+              {% endif %}
+              {% if g.user.role == 'admin' and user.id != g.user.id %}
+              <form class="d-inline" method="post" action="{{ url_for('user_delete', user_id=user.id) }}" onsubmit="return confirm('¿Eliminar este perfil y conservar su historial?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+              </form>
+              {% endif %}
+              {% if user.id == g.user.id %}<span class="text-secondary small">Tu cuenta</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

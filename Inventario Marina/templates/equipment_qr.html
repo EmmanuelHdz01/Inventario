@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}QR de {{ item.name }} · Inventario Marina{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">← Volver a equipos</a>
+<div class="page-heading mt-4">
+  <div>
+    <div class="eyebrow">Identificación del equipo</div>
+    <h1 class="h2 mb-1">{{ item.name }}</h1>
+    <p class="text-secondary mb-0">{{ item.model }} · Serie {{ item.serial_number }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{{ url_for('equipment_qr_svg', equipment_id=item.id, download=1) }}">Descargar QR</a>
+    <button class="btn btn-outline-primary" type="button" onclick="window.print()">Imprimir</button>
+  </div>
+</div>
+<div class="qr-card">
+  <img class="equipment-qr" src="{{ url_for('equipment_qr_svg', equipment_id=item.id) }}" alt="Código QR con los datos del equipo {{ item.name }}">
+  <div class="qr-details">
+    <h2 class="h5">Datos incluidos en el QR</h2>
+    <p><strong>Tipo:</strong> {{ item.equipment_type }} · <strong>Marca:</strong> {{ item.brand }} · <strong>Modelo:</strong> {{ item.model }}</p>
+    <p><strong>Serie:</strong> {{ item.serial_number }} · <strong>Estatus:</strong> {{ item.status }}</p>
+    <p><strong>Área:</strong> {{ item.area_name }} · <strong>Asignado a:</strong> {{ item.assigned_to or 'Sin asignar' }}</p>
+    <div class="alert alert-warning mb-0">El QR contiene estos datos directamente; cualquiera que lo escanee podrá leerlos.</div>
+  </div>
+</div>
+{% endblock %}
